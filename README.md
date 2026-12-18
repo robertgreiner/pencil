@@ -25,6 +25,12 @@ Use the style menu for headings, quotes and bullet lists. Return continues a lis
 
 Click a web or email link in **Read**, or ⌘-click it while editing. Use **Contents** to jump to a heading in **Read**. The footer shows the word count, estimated reading time and text size.
 
+### Focus and commands
+
+Press **⇧⌘F** to hide the toolbar and footer and narrow the page. In Write and Source, Pencil dims the paragraphs outside your selection. Turn off **View → Dim Other Paragraphs in Focus** to keep the whole page at full contrast. Read never dims the text. Press **Esc** to leave Focus.
+
+Press **⌘K** to search for a command or option, even in Focus. Try `heading 2`, `dark`, or `zoom`. Use ↑ and ↓ to select a result, then Return to run it. In Read, search for a heading to jump there. Esc closes the palette without running anything.
+
 ### One command for a draft
 
 To run **`pencil`** from Terminal, link the bundled launcher from the project folder. Make sure `~/.local/bin` is on your PATH.
@@ -52,7 +58,9 @@ The parent folder must exist. The launcher doesn’t truncate existing files or 
 | ⌘1 / ⌘2 / ⌘3 | Write / Source / Read |
 | ⌘B / ⌘I | Toggle bold / italic |
 | ⇧⌘X / ⇧⌘C | Toggle strikethrough / inline code |
-| ⌘K | Add, edit or remove a link |
+| ⇧⌘F | Toggle Focus mode |
+| ⌘K | Open or close the command palette |
+| ⇧⌘K | Add, edit or remove a link |
 | ⌘= / ⌘− / ⌘0 | Enlarge, shrink or reset text size |
 | ⌘F / ⌥⌘F | Find / find and replace |
 | ⌘Z / ⇧⌘Z | Undo / redo |

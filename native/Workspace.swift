@@ -6,6 +6,12 @@ final class Workspace: NSWindowController, NSWindowDelegate {
     let editor = MarkdownEditor.make()
     let reader = MarkdownEditor.make()
     private(set) var mode = Mode.write
+    private(set) var focused = false
+    private(set) var dimParagraphs = true
+    private var chrome: [NSView] = []
+    private var normalEdges: [NSLayoutConstraint] = []
+    private var focusEdges: [NSLayoutConstraint] = []
+    private(set) var palette: CommandPalette?
     private var zoom = 100
     private let writing = NSScrollView()
     private let reading = NSScrollView()
@@ -33,7 +39,8 @@ final class Workspace: NSWindowController, NSWindowDelegate {
         let top = NSBox(), bottom = NSBox()
         top.boxType = .separator
         bottom.boxType = .separator
-        for view in [header, top, writing, reading, bottom, footer] {
+        chrome = [header, top, bottom, footer]
+        for view in chrome + [writing, reading] {
             view.translatesAutoresizingMaskIntoConstraints = false
             content.addSubview(view)
             let inset: CGFloat = view === header || view === footer ? 16 : 0
@@ -54,11 +61,12 @@ final class Workspace: NSWindowController, NSWindowDelegate {
             scroll.hasVerticalScroller = true
             scroll.autohidesScrollers = true
             scroll.documentView = view
-            NSLayoutConstraint.activate([
-                scroll.topAnchor.constraint(equalTo: top.bottomAnchor),
-                scroll.bottomAnchor.constraint(equalTo: bottom.topAnchor)
-            ])
+            normalEdges += [scroll.topAnchor.constraint(equalTo: top.bottomAnchor),
+                            scroll.bottomAnchor.constraint(equalTo: bottom.topAnchor)]
+            focusEdges += [scroll.topAnchor.constraint(equalTo: content.topAnchor),
+                           scroll.bottomAnchor.constraint(equalTo: content.bottomAnchor)]
         }
+        NSLayoutConstraint.activate(normalEdges)
         reader.isEditable = false
         reader.allowsUndo = false
         reading.isHidden = true
@@ -109,7 +117,7 @@ final class Workspace: NSWindowController, NSWindowDelegate {
             ("italic", "Italic", "⌘I", MM_EMPHASIS, #selector(MarkdownEditor.italicMarkdown)),
             ("strikethrough", "Strikethrough", "⇧⌘X", MM_STRIKE, #selector(MarkdownEditor.strikeMarkdown)),
             ("chevron.left.forwardslash.chevron.right", "Inline Code", "⇧⌘C", MM_CODE, #selector(MarkdownEditor.codeMarkdown)),
-            ("link", "Add or Edit Link", "⌘K", MM_LINK, #selector(MarkdownEditor.linkMarkdown))
+            ("link", "Add or Edit Link", "⇧⌘K", MM_LINK, #selector(MarkdownEditor.linkMarkdown))
         ] {
             let control = button(symbol, "\(name) (\(shortcut))", action)
             control.target = editor
@@ -137,10 +145,115 @@ final class Workspace: NSWindowController, NSWindowDelegate {
         sizeLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         sizeLabel.toolTip = "Reset text size (⌘0)"
         sizeLabel.widthAnchor.constraint(equalToConstant: 48).isActive = true
-        let row = NSStackView(views: [status, NSView(), button("minus", "Smaller text (⌘−)", #selector(smaller)),
+        let focus = button("viewfinder", "Focus Mode (⇧⌘F)", #selector(toggleFocus))
+        let commands = NSButton(title: "⌘K", target: self, action: #selector(togglePalette))
+        commands.isBordered = false
+        commands.font = .systemFont(ofSize: 12, weight: .medium)
+        commands.toolTip = "Commands and options (⌘K)"
+        commands.setAccessibilityLabel("Command palette")
+        commands.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        let row = NSStackView(views: [status, NSView(), commands, focus,
+                                      button("minus", "Smaller text (⌘−)", #selector(smaller)),
                                       sizeLabel, button("plus", "Larger text (⌘+)", #selector(larger))])
         row.spacing = 2
         return row
+    }
+
+    private var appearanceIndex: Int {
+        switch window?.appearance?.name {
+        case .aqua: return 1
+        case .darkAqua: return 2
+        default: return 0
+        }
+    }
+
+    @objc func chooseAppearance(_ sender: NSMenuItem) {
+        let names: [NSAppearance.Name?] = [nil, .aqua, .darkAqua]
+        window?.appearance = names[sender.tag].flatMap(NSAppearance.init(named:))
+    }
+
+    private func checked(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(toggleFocus): return focused
+        case #selector(toggleDimming): return dimParagraphs
+        case #selector(switchMode): return mode.rawValue == item.tag
+        case #selector(chooseAppearance): return appearanceIndex == item.tag
+        default: return false
+        }
+    }
+
+    @objc func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        item.state = checked(item) ? .on : .off
+        return item.action != #selector(toggleDimming) || mode != .read
+    }
+
+    @objc func togglePalette() {
+        if let palette {
+            palette.dismiss()
+            return
+        }
+        guard let menu = NSApp.mainMenu as? PencilMenu, let window, let content = window.contentView,
+              window.attachedSheet == nil else { return }
+        var commands = menu.commands.filter { !$0.editing || mode != .read }
+        for i in commands.indices {
+            let item = commands[i].item
+            commands[i].checked = checked(item)
+            if item.action == #selector(toggleFocus) {
+                commands[i].checked = false
+                commands[i].title = focused ? "Exit Focus Mode" : "Enter Focus Mode"
+            } else if item.action == #selector(NSWindow.toggleFullScreen(_:)) {
+                commands[i].title = window.styleMask.contains(.fullScreen) ? "Exit Full Screen" : "Enter Full Screen"
+            }
+        }
+        if mode == .read {
+            for item in outline.itemArray.dropFirst() {
+                commands.append(PaletteCommand(item: item, symbol: "text.alignleft", keywords: "heading contents jump"))
+            }
+        }
+        let overlay = CommandPalette(commands: commands, frame: content.bounds)
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        overlay.finish = { [weak self] item in
+            guard let self else { return }
+            self.palette?.removeFromSuperview()
+            self.palette = nil
+            self.window?.makeFirstResponder(self.visibleText)
+            guard let item, let action = item.action else { return }
+            // Dispatch only after returning the insertion point to the draft.
+            if !self.visibleText.tryToPerform(action, with: item) {
+                NSApp.sendAction(action, to: item.target, from: item)
+            }
+        }
+        palette = overlay
+        content.addSubview(overlay)
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: content.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+        ])
+        content.layoutSubtreeIfNeeded()
+        window.makeFirstResponder(overlay.search)
+    }
+
+    func windowDidResignKey(_ notification: Notification) { palette?.dismiss() }
+
+    // Focus changes the window's layout, not the document or editing mode.
+    @objc func toggleFocus() {
+        palette?.dismiss()
+        visibleText.keepingPlace {
+            focused.toggle()
+            NSLayoutConstraint.deactivate(focused ? normalEdges : focusEdges)
+            chrome.forEach { $0.isHidden = focused }
+            NSLayoutConstraint.activate(focused ? focusEdges : normalEdges)
+            visibleText.setFocus(focused, dim: mode != .read && dimParagraphs)
+            window?.contentView?.layoutSubtreeIfNeeded()
+        }
+        window?.makeFirstResponder(visibleText)
+    }
+
+    @objc func toggleDimming() {
+        dimParagraphs.toggle()
+        editor.setFocus(focused, dim: dimParagraphs)
     }
 
     func windowDidResize(_ notification: Notification) { updateControls() }
@@ -154,7 +267,7 @@ final class Workspace: NSWindowController, NSWindowDelegate {
 
     func selectionChanged() {
         guard mode != .read, editor.current else { return }
-        editor.updateMarkerInk()
+        editor.updateInk()
         block.selectItem(at: editor.blockIndex)
         for case let button as NSButton in tools.arrangedSubviews {
             button.contentTintColor = editor.activeSpan(button.tag) == nil ? .labelColor : .controlAccentColor
@@ -224,6 +337,7 @@ final class Workspace: NSWindowController, NSWindowDelegate {
     }
 
     func show(_ next: Mode) {
+        palette?.dismiss()
         mode = next
         modes.selectedSegment = mode.rawValue
         reading.isHidden = mode != .read
@@ -231,11 +345,17 @@ final class Workspace: NSWindowController, NSWindowDelegate {
         let scale = CGFloat(zoom) / 100
         if mode == .read {
             if !editor.current { editor.repaint() }
+            reader.setFocus(focused, dim: false)
             reader.display(.read, scale: scale, reading: editor.string)
             buildOutline()
             updateStatus()
         } else {
-            editor.display(mode, scale: scale)
+            // Apply width changes made while reading only after the editor
+            // is visible again, so its scroll position can be restored.
+            editor.keepingPlace {
+                editor.setFocus(focused, dim: dimParagraphs)
+                editor.display(mode, scale: scale)
+            }
         }
         updateControls()
         window?.makeFirstResponder(visibleText)
@@ -247,6 +367,8 @@ final class Workspace: NSWindowController, NSWindowDelegate {
     private func resize(_ percent: Int) {
         zoom = min(180, max(80, percent))
         sizeLabel.title = "\(zoom)%"
-        visibleText.display(mode, scale: CGFloat(zoom) / 100)
+        visibleText.keepingPlace {
+            visibleText.display(mode, scale: CGFloat(zoom) / 100)
+        }
     }
 }

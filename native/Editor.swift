@@ -7,6 +7,8 @@ final class MarkdownEditor: NSTextView, NSLayoutManagerDelegate {
     private var markers = IndexSet()
     private var bullets = IndexSet()
     private var closings = IndexSet()
+    private var focused = false
+    private var dimParagraphs = false
     private var lastLine: NSRange?
     private var revision = 0
     private var painted = -1
@@ -47,10 +49,52 @@ final class MarkdownEditor: NSTextView, NSLayoutManagerDelegate {
         updateMargins()
     }
 
+    // Changing column width can reflow every paragraph above the viewport.
+    // Keep a visible caret, or the middle of the page, anchored to the window.
+    func keepingPlace(_ change: () -> Void) {
+        let page = visibleRect
+        guard let layout = layoutManager, let length = textStorage?.length,
+              length > 0, page.height > 0 else { change(); return }
+        func lineY(_ index: Int) -> CGFloat {
+            let glyph = layout.glyphIndexForCharacter(at: min(index, length - 1))
+            return textContainerOrigin.y + layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).midY
+        }
+        let caret = selectedRange().location
+        let trackCaret = isEditable && caret <= length && (page.minY...page.maxY).contains(lineY(caret))
+        let anchor = trackCaret ? caret : characterIndexForInsertion(at: NSPoint(x: page.midX, y: page.midY))
+        let offset = lineY(anchor) - page.midY
+        change()
+        let half = visibleRect.height / 2
+        let y = lineY(anchor)
+        let keepTop = page.minY == 0 && (!trackCaret || y < visibleRect.height - 20)
+        let target = y - half - min(max(offset, 20 - half), half - 20)
+        scroll(NSPoint(x: 0, y: keepTop ? 0 : max(0, target)))
+    }
+
+    func setFocus(_ enabled: Bool, dim: Bool) {
+        guard focused != enabled || dimParagraphs != (enabled && dim) else { return }
+        focused = enabled
+        dimParagraphs = enabled && dim
+        let all = NSRange(location: 0, length: textStorage?.length ?? 0)
+        layoutManager?.removeTemporaryAttribute(.foregroundColor, forCharacterRange: all)
+        lastLine = nil
+        updateMargins()
+        updateInk()
+    }
+
+    override func cancelOperation(_ sender: Any?) {
+        if let workspace = window?.windowController as? Workspace, workspace.focused,
+           !hasMarkedText(), enclosingScrollView?.isFindBarVisible != true {
+            workspace.toggleFocus()
+        } else {
+            super.cancelOperation(sender)
+        }
+    }
+
     private func updateMargins() {
-        let measure: CGFloat = mode == .read ? 640 : (mode == .source ? 740 : 680)
+        let measure: CGFloat = focused ? 620 : (mode == .read ? 640 : (mode == .source ? 740 : 680))
         let inset = NSSize(width: max(20, (frame.width - measure * min(scale, 1.2)) / 2),
-                           height: mode == .read ? 46 : 36)
+                           height: focused ? 60 : (mode == .read ? 46 : 36))
         if textContainerInset != inset { textContainerInset = inset }
     }
 
@@ -158,7 +202,7 @@ final class MarkdownEditor: NSTextView, NSLayoutManagerDelegate {
         store.endEditing()
         typingAttributes = type.base
         layoutManager?.invalidateGlyphs(forCharacterRange: all, changeInLength: 0, actualCharacterRange: nil)
-        updateMarkerInk()
+        updateInk()
         needsDisplay = true
         didPaint?()
     }
@@ -184,21 +228,31 @@ final class MarkdownEditor: NSTextView, NSLayoutManagerDelegate {
         return r.length
     }
 
-    func updateMarkerInk() {
-        guard mode == .source, current, let layout = layoutManager else { return }
+    // Temporary ink composes with syntax styling without touching the undo
+    // stack. Keep every paragraph intersecting a selection at full contrast.
+    func updateInk() {
+        guard dimParagraphs || mode == .source, current, let layout = layoutManager else { return }
         let text = string as NSString
         let selection = selectedRange()
         guard selection.location != NSNotFound, NSMaxRange(selection) <= text.length else { return }
-        let line = text.lineRange(for: selection)
+        let line = text.paragraphRange(for: selection)
         guard line != lastLine else { return }
+        lastLine = line
         layout.removeTemporaryAttribute(.foregroundColor, forCharacterRange: NSRange(location: 0, length: text.length))
+        if dimParagraphs {
+            let end = NSMaxRange(line)
+            for range in [NSRange(location: 0, length: line.location),
+                          NSRange(location: end, length: text.length - end)] where range.length > 0 {
+                layout.addTemporaryAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, forCharacterRange: range)
+            }
+            return
+        }
         for span in spans where span.kind == MM_OPEN || span.kind == MM_CLOSE {
             if NSIntersectionRange(line, span.range).length == 0 {
                 layout.addTemporaryAttribute(.foregroundColor, value: NSColor.secondaryLabelColor,
                                              forCharacterRange: span.range)
             }
         }
-        lastLine = line
     }
 
     // Arrow keys must not stop inside a hidden URL or delimiter.

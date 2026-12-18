@@ -37,7 +37,61 @@ func smokeTest() throws {
     precondition(!doc.isDocumentEdited)
     let selection = (original as NSString).range(of: "café")
     editor.setSelectedRange(selection)
-    editor.boldMarkdown(nil)
+    // Exercise the actual menu equivalents without making a window key on CI.
+    let shortcuts = NSMenu()
+    for item in NSApp.mainMenu!.items.compactMap(\.submenu).flatMap(\.items)
+        where ["k", "f"].contains(item.keyEquivalent.lowercased()) {
+        let copy = item.copy() as! NSMenuItem
+        if let action = item.action, workspace.responds(to: action) { copy.target = workspace }
+        shortcuts.addItem(copy)
+    }
+    let window = workspace.window!
+    func shortcut(_ letter: String, code: UInt16, flags: NSEvent.ModifierFlags = .command) {
+        let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+                                  timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                  context: nil, characters: letter, charactersIgnoringModifiers: letter,
+                                  isARepeat: false, keyCode: code)!
+        precondition(shortcuts.performKeyEquivalent(with: key))
+    }
+    let enter = #selector(NSResponder.insertNewline(_:))
+    let escape = #selector(NSResponder.cancelOperation(_:))
+    func search(_ query: String) -> NSTextView {
+        shortcut("k", code: 40)
+        let field = workspace.palette!.search.currentEditor() as! NSTextView
+        field.insertText(query, replacementRange: NSRange(location: NSNotFound, length: 0))
+        return field
+    }
+    func dimmed(_ index: Int) -> Bool {
+        layout.temporaryAttribute(.foregroundColor, atCharacterIndex: index, effectiveRange: nil) != nil
+    }
+    window.contentView!.layoutSubtreeIfNeeded()
+    let normalInset = editor.textContainerInset
+    shortcut("F", code: 3, flags: [.command, .shift])
+    precondition(workspace.focused && editor.textContainerInset.height > normalInset.height)
+    precondition(dimmed(2) && !dimmed(selection.location))
+    editor.setSelectedRange(NSRange(location: 2, length: 0))
+    precondition(!dimmed(2) && dimmed(selection.location))
+    editor.setSelectedRange(NSUnionRange(NSRange(location: 2, length: 0), selection))
+    precondition(!dimmed(2) && !dimmed(selection.location))
+    editor.setSelectedRange(selection)
+    let field = search("FoCuS")
+    precondition(workspace.palette!.results.first?.title == "Exit Focus Mode")
+    field.doCommand(by: #selector(NSResponder.moveDown(_:)))
+    field.doCommand(by: enter)
+    precondition(workspace.focused && !workspace.dimParagraphs && !dimmed(2))
+    let empty = search("no such command")
+    empty.doCommand(by: enter)
+    precondition(workspace.palette!.results.isEmpty)
+    empty.doCommand(by: escape)
+    precondition(workspace.palette == nil && workspace.focused && window.firstResponder === editor)
+    editor.doCommand(by: escape)
+    precondition(!workspace.focused && editor.textContainerInset == normalInset)
+    search("dark theme").doCommand(by: enter)
+    precondition(window.appearance?.name == .darkAqua)
+    search("system appearance").doCommand(by: enter)
+    precondition(window.appearance == nil && editor.selectedRange() == selection)
+    precondition(!doc.isDocumentEdited && !doc.undoManager!.canUndo && editor.string == original)
+    search("bold").doCommand(by: enter)
     precondition(editor.string.contains("🦀 **café**"))
     precondition(editor.selectedRange().length == selection.length)
     editor.repaint()
@@ -46,8 +100,19 @@ func smokeTest() throws {
     let font = editor.textStorage!.attribute(.font, at: formatted.location, effectiveRange: nil) as! NSFont
     precondition(NSFontManager.shared.traits(of: font).contains(.boldFontMask))
     precondition(hidden(formatted.location - 1))
-    workspace.show(.read)
+    search("read").doCommand(by: enter)
     let reader = workspace.reader
+    search("focus").doCommand(by: enter)
+    precondition(workspace.focused && workspace.mode == .read)
+    let jump = search("jump first")
+    precondition(workspace.palette!.results.count == 1)
+    jump.doCommand(by: enter)
+    precondition(window.firstResponder === reader && reader.selectedRange().location == 0)
+    let unavailable = search("bold")
+    precondition(workspace.palette!.results.isEmpty)
+    unavailable.doCommand(by: escape)
+    reader.doCommand(by: escape)
+    precondition(!workspace.focused)
     precondition(!reader.isEditable && reader.string == "First\n🦀 café and code here\n")
     let label = (reader.string as NSString).range(of: "here")
     let link = reader.textStorage!.attribute(.link, at: label.location, effectiveRange: nil) as? URL
@@ -63,7 +128,7 @@ func smokeTest() throws {
     let ink = editor.layoutManager!
     precondition(ink.temporaryAttribute(.foregroundColor, atCharacterIndex: 0, effectiveRange: nil) != nil)
     editor.setSelectedRange(NSRange(location: 0, length: 0))
-    editor.updateMarkerInk()
+    editor.updateInk()
     precondition(ink.temporaryAttribute(.foregroundColor, atCharacterIndex: 0, effectiveRange: nil) == nil)
     let star = (editor.string as NSString).range(of: "**café").location
     precondition(ink.temporaryAttribute(.foregroundColor, atCharacterIndex: star, effectiveRange: nil) != nil)
@@ -114,5 +179,5 @@ func smokeTest() throws {
     precondition(editor.string == "- one\n- ")
     editor.insertNewline(nil)
     precondition(editor.string == "- one\n")
-    print("Mac smoke test passed: Write, Source, Read, links, format, undo/redo, UTF-8/BOM/CRLF, save/reopen.")
+    print("Mac smoke test passed: Focus, commands, Write, Source, Read, links, format, undo/redo, UTF-8/BOM/CRLF, save/reopen.")
 }
