@@ -4,7 +4,7 @@ A native Markdown editor for macOS. **Write in the file, not beside a preview.**
 
 Open a draft and start typing. Headings and emphasis take shape in place. On the line you’re editing, the Markdown marks stay easy to see; when you move on, they fade. The file on disk is still ordinary UTF-8 text.
 
-![The Stair open in Volta. Heading hashes and the asterisks around “volta” are lighter than the words.](docs/volta.png)
+![A book-swap invitation in Volta. “Be prepared to discuss your selection” is crossed out beside its replacement, “Tell us why you picked it.”](docs/volta.png)
 
 ## Take it for a spin
 
@@ -14,10 +14,10 @@ You’ll need a Mac, Apple’s Command Line Tools (or Xcode), and a current stab
 git clone https://github.com/robertgreiner/volta.git
 cd volta
 ./build.sh
-open -a "$PWD/build/Volta.app" examples/the-stair.md
+open -a "$PWD/build/Volta.app" examples/book-swap.md
 ```
 
-Move the cursor between the poem and its margin note. Watch the asterisks, not the words.
+Click the crossed-out sentence, then click the heading. The `~~` marks fade when you leave the line; the sentence stays crossed out.
 
 ### One command for a draft
 
@@ -52,14 +52,7 @@ Volta styles headings, emphasis, strikethrough, and inline code. Other Markdown 
 
 ## Why “Volta”?
 
-A *volta* is a turn in a poem’s thought or feeling. In [**The Stair**](examples/the-stair.md), the turn comes in the third line:
-
-> I used to curse the stair that creaked  
-> each time you came home late.  
-> Last night it creaked in the empty house.  
-> I called your name before I caught myself.
-
-What used to wake the speaker in annoyance now wakes them in hope.
+A *volta* is the moment a poem changes direction.
 
 ## How it’s built
 
