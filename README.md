@@ -21,13 +21,15 @@ open -a "$PWD/build/Pencil.app" examples/book-swap.md
 
 In **Write**, select a few words and press ⌘B. Switch to **Source** to see the asterisks. The Markdown marks fade when you leave the line. In **Read**, the same draft appears in larger serif type with a shorter line length and more room between paragraphs.
 
-Use the style menu for headings, quotes and bullet lists. Return continues a list or quote; Return on an empty item ends it. On narrow windows the formatting tools move into **Format**.
+Press Esc to reveal the toolbar. Use the style menu for headings, quotes and bullet lists. Return continues a list or quote; Return on an empty item ends it. On narrow windows the formatting tools move into **Format**.
 
 Click a web or email link in **Read**, or ⌘-click it while editing. Use **Contents** to jump to a heading in **Read**. The footer shows the word count, estimated reading time and text size.
 
 ### Focus and commands
 
-Press **⇧⌘F** to hide the toolbar and footer and narrow the page. In Write and Source, Pencil dims the paragraphs outside your selection. Turn off **View → Dim Other Paragraphs in Focus** to keep the whole page at full contrast. Read never dims the text. Press **Esc** to leave Focus.
+Pencil starts in **Focus** with a narrower page and no toolbar or footer. Move the pointer to the top of the screen to reveal the menu bar. Press **Esc** to leave Focus or **⇧⌘F** to toggle it.
+
+In Write and Source, Pencil dims paragraphs outside your selection. Turn off **View → Dim Other Paragraphs in Focus** to keep the whole page at full contrast. Read never dims the text. Pencil remembers both choices for new windows, even after you quit.
 
 Press **⌘K** to search for a command or option, even in Focus. Try `heading 2`, `dark`, or `zoom`. Use ↑ and ↓ to select a result, then Return to run it. In Read, search for a heading to jump there. Esc closes the palette without running anything.
 

@@ -12,6 +12,8 @@ codesign --force --sign - "$app/Contents/Helpers/pencil"
 swiftc -O -module-name PencilEditor -import-objc-header native/Core.h native/*.swift \
   target/release/libpencil_editor.a -o "$app/Contents/MacOS/Pencil"
 codesign --force --sign - "$app"
+# Finder can reuse a previous icon when only files inside the bundle change.
+touch "$app"
 if [[ "${1:-}" == "--test" ]]; then
   cargo test --locked
   usage=$("$app/Contents/Helpers/pencil" --help)

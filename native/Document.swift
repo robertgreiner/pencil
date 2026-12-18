@@ -4,6 +4,7 @@ import AppKit
 final class MarkdownDocument: NSDocument, NSTextViewDelegate {
     private var source = ""
     private var bom = false
+    var preferences = UserDefaults.standard
     private(set) weak var workspace: Workspace?
     var editor: MarkdownEditor? { workspace?.editor }
     override class var autosavesInPlace: Bool { true }
@@ -30,7 +31,7 @@ final class MarkdownDocument: NSDocument, NSTextViewDelegate {
     }
 
     override func makeWindowControllers() {
-        let controller = Workspace()
+        let controller = Workspace(preferences: preferences)
         addWindowController(controller)
         workspace = controller
         let view = controller.editor

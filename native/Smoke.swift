@@ -6,7 +6,12 @@ func smokeTest() throws {
     installMenus(NSApp)
     let controller = NSDocumentController.shared
     let type = "net.daringfireball.markdown"
+    // Do not read or change the writer's preferences when testing a build.
+    let suite = "PencilSmoke.\(UUID().uuidString)"
+    let preferences = UserDefaults(suiteName: suite)!
+    defer { preferences.removePersistentDomain(forName: suite) }
     let doc = try controller.makeUntitledDocument(ofType: type) as! MarkdownDocument
+    doc.preferences = preferences
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: dir) }
@@ -64,7 +69,12 @@ func smokeTest() throws {
     func dimmed(_ index: Int) -> Bool {
         layout.temporaryAttribute(.foregroundColor, atCharacterIndex: index, effectiveRange: nil) != nil
     }
-    window.contentView!.layoutSubtreeIfNeeded()
+    let content = window.contentView!
+    content.layoutSubtreeIfNeeded()
+    precondition(workspace.focused && workspace.dimParagraphs)
+    precondition(editor.enclosingScrollView!.frame == content.bounds)
+    shortcut("F", code: 3, flags: [.command, .shift])
+    precondition(!workspace.focused && editor.enclosingScrollView!.frame.height < content.bounds.height)
     let normalInset = editor.textContainerInset
     shortcut("F", code: 3, flags: [.command, .shift])
     precondition(workspace.focused && editor.textContainerInset.height > normalInset.height)
@@ -86,6 +96,10 @@ func smokeTest() throws {
     precondition(workspace.palette == nil && workspace.focused && window.firstResponder === editor)
     editor.doCommand(by: escape)
     precondition(!workspace.focused && editor.textContainerInset == normalInset)
+    let next = Workspace(preferences: UserDefaults(suiteName: suite)!)
+    precondition(!next.focused && !next.dimParagraphs)
+    next.toggleFocus()
+    precondition(Workspace(preferences: preferences).focused && !workspace.focused)
     search("dark theme").doCommand(by: enter)
     precondition(window.appearance?.name == .darkAqua)
     search("system appearance").doCommand(by: enter)

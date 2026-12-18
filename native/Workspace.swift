@@ -6,8 +6,9 @@ final class Workspace: NSWindowController, NSWindowDelegate {
     let editor = MarkdownEditor.make()
     let reader = MarkdownEditor.make()
     private(set) var mode = Mode.write
-    private(set) var focused = false
-    private(set) var dimParagraphs = true
+    private let preferences: UserDefaults
+    private(set) var focused: Bool
+    private(set) var dimParagraphs: Bool
     private var chrome: [NSView] = []
     private var normalEdges: [NSLayoutConstraint] = []
     private var focusEdges: [NSLayoutConstraint] = []
@@ -25,7 +26,11 @@ final class Workspace: NSWindowController, NSWindowDelegate {
     private let sizeLabel = NSButton(title: "100%", target: nil, action: nil)
     private var visibleText: MarkdownEditor { mode == .read ? reader : editor }
 
-    init() {
+    init(preferences: UserDefaults = .standard) {
+        self.preferences = preferences
+        preferences.register(defaults: ["FocusMode": true, "DimOtherParagraphs": true])
+        focused = preferences.bool(forKey: "FocusMode")
+        dimParagraphs = preferences.bool(forKey: "DimOtherParagraphs")
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 880, height: 700),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
@@ -66,7 +71,7 @@ final class Workspace: NSWindowController, NSWindowDelegate {
             focusEdges += [scroll.topAnchor.constraint(equalTo: content.topAnchor),
                            scroll.bottomAnchor.constraint(equalTo: content.bottomAnchor)]
         }
-        NSLayoutConstraint.activate(normalEdges)
+        applyFocusLayout()
         reader.isEditable = false
         reader.allowsUndo = false
         reading.isHidden = true
@@ -235,24 +240,44 @@ final class Workspace: NSWindowController, NSWindowDelegate {
         window.makeFirstResponder(overlay.search)
     }
 
-    func windowDidResignKey(_ notification: Notification) { palette?.dismiss() }
+    // This is a presentation option of Pencil, not a macOS preference.
+    // AppKit manages the menu bar itself in native full screen.
+    private func updateMenuBar() {
+        guard let window, window.isKeyWindow, !window.styleMask.contains(.fullScreen) else { return }
+        NSApp.presentationOptions = focused ? [.autoHideMenuBar] : []
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) { updateMenuBar() }
+    func windowDidResignKey(_ notification: Notification) {
+        palette?.dismiss()
+        if window?.styleMask.contains(.fullScreen) == false { NSApp.presentationOptions = [] }
+    }
+    func windowWillEnterFullScreen(_ notification: Notification) { NSApp.presentationOptions = [] }
+    func windowDidExitFullScreen(_ notification: Notification) { updateMenuBar() }
+
+    private func applyFocusLayout() {
+        NSLayoutConstraint.deactivate(focused ? normalEdges : focusEdges)
+        chrome.forEach { $0.isHidden = focused }
+        NSLayoutConstraint.activate(focused ? focusEdges : normalEdges)
+    }
 
     // Focus changes the window's layout, not the document or editing mode.
     @objc func toggleFocus() {
         palette?.dismiss()
         visibleText.keepingPlace {
             focused.toggle()
-            NSLayoutConstraint.deactivate(focused ? normalEdges : focusEdges)
-            chrome.forEach { $0.isHidden = focused }
-            NSLayoutConstraint.activate(focused ? focusEdges : normalEdges)
+            applyFocusLayout()
             visibleText.setFocus(focused, dim: mode != .read && dimParagraphs)
             window?.contentView?.layoutSubtreeIfNeeded()
         }
+        preferences.set(focused, forKey: "FocusMode")
+        updateMenuBar()
         window?.makeFirstResponder(visibleText)
     }
 
     @objc func toggleDimming() {
         dimParagraphs.toggle()
+        preferences.set(dimParagraphs, forKey: "DimOtherParagraphs")
         editor.setFocus(focused, dim: dimParagraphs)
     }
 
