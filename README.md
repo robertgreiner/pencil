@@ -2,7 +2,7 @@
 
 A native Markdown editor for macOS. **Write in the file, not beside a preview.**
 
-Open a draft and start typing. Headings and emphasis take shape in place. On the line you’re editing, the Markdown marks stay easy to see; when you move on, they fade. The file on disk is still ordinary UTF-8 text.
+Open a draft in **Write** and edit the formatted text directly. Choose **Source** to see the Markdown, or **Read** to put the editing tools away. Switching views never rewrites the file. It stays ordinary UTF-8 text.
 
 ![A book-swap invitation in Volta. “Be prepared to discuss your selection” is crossed out beside its replacement, “Tell us why you picked it.”](docs/volta.png)
 
@@ -17,7 +17,11 @@ cd volta
 open -a "$PWD/build/Volta.app" examples/book-swap.md
 ```
 
-Click the crossed-out sentence, then click the heading. The `~~` marks fade when you leave the line; the sentence stays crossed out.
+In **Write**, select a few words and press ⌘B. Switch to **Source** to see the asterisks. The Markdown marks fade when you leave the line. In **Read**, the same draft appears in larger serif type with a shorter line length and more room between paragraphs.
+
+Use the style menu for headings, quotes and bullet lists. Return continues a list or quote; Return on an empty item ends it. On narrow windows the formatting tools move into **Format**.
+
+Click a web or email link in **Read**, or ⌘-click it while editing. Use **Contents** to jump to a heading in **Read**. The footer shows the word count, estimated reading time and text size.
 
 ### One command for a draft
 
@@ -43,12 +47,16 @@ The parent folder must exist. The launcher doesn’t truncate existing files or 
 | Shortcut | What it does |
 | --- | --- |
 | ⌘N / ⌘O | Start a draft / open a file |
-| ⌘B / ⌘I | Wrap the selection in bold / italic Markdown |
+| ⌘1 / ⌘2 / ⌘3 | Write / Source / Read |
+| ⌘B / ⌘I | Toggle bold / italic |
+| ⇧⌘X / ⇧⌘C | Toggle strikethrough / inline code |
+| ⌘K | Add, edit or remove a link |
+| ⌘= / ⌘− / ⌘0 | Enlarge, shrink or reset text size |
 | ⌘F / ⌥⌘F | Find / find and replace |
 | ⌘Z / ⇧⌘Z | Undo / redo |
 | ⌘S | Save the Markdown source |
 
-Volta styles headings, emphasis, strikethrough, and inline code. Other Markdown stays editable as written. Large documents (over 250,000 UTF-16 units) switch to plain editing instead of restyling on every pause.
+Write hides common Markdown marks without removing them. For literal syntax, link destinations or exact text replacements, use Source. Read renders lists, task boxes, quotes and code blocks without loading remote images or executing HTML. Files over 250,000 UTF-16 units use plain text instead of live formatting.
 
 ## Why “Volta”?
 
@@ -56,7 +64,7 @@ A *volta* is the moment a poem changes direction.
 
 ## How it’s built
 
-Rust uses [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) to find Markdown spans and translate byte offsets into the UTF-16 ranges used by TextKit. Swift and AppKit handle the writing surface, native find bar, undo, and document saves. There’s no browser engine or separate rendering pane.
+Rust uses [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) to find Markdown spans and translate byte offsets into the UTF-16 ranges used by TextKit. Swift and AppKit handle the writing surface, native find bar, undo, and document saves. The reader uses the same parser to make a read-only copy. There’s no browser engine.
 
 Run `./build.sh --test` to build the app, test the parser and launcher, and exercise a real Mac document through editing, undo, saving, and reopening.
 

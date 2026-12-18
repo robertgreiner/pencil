@@ -46,9 +46,21 @@ func installMenus(_ app: NSApplication) {
     let format = menu("Format")
     item(format, "Bold", "boldMarkdown:", "b")
     item(format, "Italic", "italicMarkdown:", "i")
+    item(format, "Strikethrough", "strikeMarkdown:", "x", [.command, .shift])
+    item(format, "Inline Code", "codeMarkdown:", "c", [.command, .shift])
+    item(format, "Add or Edit Link…", "linkMarkdown:", "k")
+    let view = menu("View")
+    for mode in Mode.allCases {
+        item(view, mode.title, "switchMode:", String(mode.rawValue + 1)).tag = mode.rawValue
+    }
+    view.addItem(.separator())
+    item(view, "Larger Text", "larger", "=")
+    item(view, "Smaller Text", "smaller", "-")
+    item(view, "Actual Size", "resetSize", "0")
+    view.addItem(.separator())
+    item(view, "Enter Full Screen", "toggleFullScreen:", "f", [.command, .control])
     let window = menu("Window")
     item(window, "Minimize", "performMiniaturize:", "m")
-    item(window, "Enter Full Screen", "toggleFullScreen:", "f", [.command, .control])
     app.windowsMenu = window
     app.mainMenu = bar
 }

@@ -4,7 +4,8 @@ import AppKit
 final class MarkdownDocument: NSDocument, NSTextViewDelegate {
     private var source = ""
     private var bom = false
-    private(set) var editor: MarkdownEditor?
+    private(set) weak var workspace: Workspace?
+    var editor: MarkdownEditor? { workspace?.editor }
     override class var autosavesInPlace: Bool { true }
 
     override func read(from data: Data, ofType type: String) throws {
@@ -18,6 +19,7 @@ final class MarkdownDocument: NSDocument, NSTextViewDelegate {
         if let editor {
             editor.string = source
             editor.repaint()
+            if workspace?.mode == .read { workspace?.show(.read) }
         }
     }
 
@@ -28,30 +30,27 @@ final class MarkdownDocument: NSDocument, NSTextViewDelegate {
     }
 
     override func makeWindowControllers() {
-        let view = MarkdownEditor.make()
-        let scroll = NSScrollView()
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.documentView = view
-        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 640),
-                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                           backing: .buffered, defer: false)
-        win.minSize = NSSize(width: 360, height: 240)
-        win.contentView = scroll
-        win.center()
-        addWindowController(NSWindowController(window: win))
-        editor = view
+        let controller = Workspace()
+        addWindowController(controller)
+        workspace = controller
+        let view = controller.editor
         view.string = source
         view.delegate = self
         view.repaint()
-        win.makeFirstResponder(view)
+        controller.window?.makeFirstResponder(view)
     }
 
     func textDidChange(_ notification: Notification) {
         guard let editor else { return }
         source = editor.string
         editor.schedulePaint()
+        if workspace?.mode == .read { workspace?.show(.read) }
     }
-    func textViewDidChangeSelection(_ notification: Notification) { editor?.updateMarkerInk() }
+    func textViewDidChangeSelection(_ notification: Notification) { workspace?.selectionChanged() }
+
+    func textView(_ textView: NSTextView, willChangeSelectionFromCharacterRange old: NSRange,
+                  toCharacterRange proposed: NSRange) -> NSRange {
+        editor?.visibleSelection(from: old, to: proposed) ?? proposed
+    }
     func undoManager(for view: NSTextView) -> UndoManager? { undoManager }
 }
