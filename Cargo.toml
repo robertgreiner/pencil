@@ -1,0 +1,13 @@
+[package]
+name = "volta_editor"
+license = "MIT"
+repository = "https://github.com/robertgreiner/volta"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+pulldown-cmark = { version = "=0.13.6", default-features = false }
