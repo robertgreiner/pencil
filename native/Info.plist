@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.robertgreiner.volta.editor</string>
-<key>CFBundleExecutable</key><string>Volta</string>
-<key>CFBundleName</key><string>Volta</string>
-<key>CFBundleIconFile</key><string>Volta.icns</string>
+<key>CFBundleIdentifier</key><string>com.robertgreiner.pencil.editor</string>
+<key>CFBundleExecutable</key><string>Pencil</string>
+<key>CFBundleName</key><string>Pencil</string>
+<key>CFBundleIconFile</key><string>Pencil.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
 <key>CFBundleVersion</key><string>1</string>
@@ -15,7 +15,7 @@
 <key>CFBundleTypeRole</key><string>Editor</string>
 <key>LSHandlerRank</key><string>Alternate</string>
 <key>LSItemContentTypes</key><array><string>net.daringfireball.markdown</string><string>public.plain-text</string></array>
-<key>NSDocumentClass</key><string>VoltaDocument</string>
+<key>NSDocumentClass</key><string>PencilDocument</string>
 </dict></array>
 <key>UTImportedTypeDeclarations</key><array><dict>
 <key>UTTypeIdentifier</key><string>net.daringfireball.markdown</string>

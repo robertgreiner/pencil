@@ -1,20 +1,22 @@
-# Volta
+<img align="right" src="native/Pencil.svg" width="104" alt="Pencil app icon">
+
+# Pencil
 
 A native Markdown editor for macOS. **Write in the file, not beside a preview.**
 
 Open a draft in **Write** and edit the formatted text directly. Choose **Source** to see the Markdown, or **Read** to put the editing tools away. Switching views never rewrites the file. It stays ordinary UTF-8 text.
 
-![A book-swap invitation in Volta. “Be prepared to discuss your selection” is crossed out beside its replacement, “Tell us why you picked it.”](docs/volta.png)
+![A book-swap invitation in Pencil. “Be prepared to discuss your selection” is crossed out beside its replacement, “Tell us why you picked it.”](docs/pencil.png)
 
 ## Take it for a spin
 
-You’ll need a Mac, Apple’s Command Line Tools (or Xcode), and a current stable [Rust toolchain](https://rustup.rs/). Volta builds from source; there’s no notarized download yet.
+You’ll need a Mac, Apple’s Command Line Tools (or Xcode), and a current stable [Rust toolchain](https://rustup.rs/). Pencil builds from source; there’s no notarized download yet.
 
 ```sh
-git clone https://github.com/robertgreiner/volta.git
-cd volta
+git clone https://github.com/robertgreiner/pencil.git
+cd pencil
 ./build.sh
-open -a "$PWD/build/Volta.app" examples/book-swap.md
+open -a "$PWD/build/Pencil.app" examples/book-swap.md
 ```
 
 In **Write**, select a few words and press ⌘B. Switch to **Source** to see the asterisks. The Markdown marks fade when you leave the line. In **Read**, the same draft appears in larger serif type with a shorter line length and more room between paragraphs.
@@ -25,11 +27,11 @@ Click a web or email link in **Read**, or ⌘-click it while editing. Use **Cont
 
 ### One command for a draft
 
-Volta comes with a launcher called **`pencil`**. If `~/.local/bin` is on your PATH, link it once from the project folder:
+To run **`pencil`** from Terminal, link the bundled launcher from the project folder. Make sure `~/.local/bin` is on your PATH.
 
 ```sh
 mkdir -p "$HOME/.local/bin"
-ln -s "$PWD/build/Volta.app/Contents/MacOS/pencil" "$HOME/.local/bin/pencil"
+ln -s "$PWD/build/Pencil.app/Contents/Helpers/pencil" "$HOME/.local/bin/pencil"
 ```
 
 Then, from any directory:
@@ -37,7 +39,7 @@ Then, from any directory:
 ```sh
 pencil draft.md            # Open the file, or create it if it doesn’t exist
 pencil "First draft.md"    # Spaces are fine
-pencil                    # Bring Volta forward
+pencil                    # Bring Pencil forward
 ```
 
 The parent folder must exist. The launcher doesn’t truncate existing files or change your default Markdown editor. If you move the app, update the symlink.
@@ -58,10 +60,6 @@ The parent folder must exist. The launcher doesn’t truncate existing files or 
 
 Write hides common Markdown marks without removing them. For literal syntax, link destinations or exact text replacements, use Source. Read renders lists, task boxes, quotes and code blocks without loading remote images or executing HTML. Files over 250,000 UTF-16 units use plain text instead of live formatting.
 
-## Why “Volta”?
-
-A *volta* is the moment a poem changes direction.
-
 ## How it’s built
 
 Rust uses [pulldown-cmark](https://github.com/pulldown-cmark/pulldown-cmark) to find Markdown spans and translate byte offsets into the UTF-16 ranges used by TextKit. Swift and AppKit handle the writing surface, native find bar, undo, and document saves. The reader uses the same parser to make a read-only copy. There’s no browser engine.
@@ -70,4 +68,4 @@ Run `./build.sh --test` to build the app, test the parser and launcher, and exer
 
 ## Credits and license
 
-Inspired by [DHH’s Omawrite](https://github.com/omacom/omawrite) and [Peter Mukhortov’s Write](https://github.com/mukhortov/write). Volta is a separate implementation, not a fork. Its source is [MIT licensed](LICENSE); its dependencies retain their own licenses.
+Inspired by [DHH’s Omawrite](https://github.com/omacom/omawrite) and [Peter Mukhortov’s Write](https://github.com/mukhortov/write). Pencil is a separate implementation, not a fork. Its source is [MIT licensed](LICENSE); its dependencies retain their own licenses.

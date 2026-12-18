@@ -7,7 +7,7 @@ use std::{
     process::{Command, ExitCode},
 };
 
-const USAGE: &str = "Usage: pencil [--] [FILE]\n\nOpen a UTF-8 text or Markdown file in Volta. A missing file is created empty.\nWith no filename, open or activate Volta.\n\nExamples:\n  pencil draft.md\n  pencil \"notes/First draft.md\"";
+const USAGE: &str = "Usage: pencil [--] [FILE]\n\nOpen a UTF-8 text or Markdown file in Pencil. A missing file is created empty.\nWith no filename, open or activate Pencil.\n\nExamples:\n  pencil draft.md\n  pencil \"notes/First draft.md\"";
 
 enum Action {
     Help,

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Pencil</title>
+  <!-- For Pencil.icns, render a transparent 2048px PNG with resvg. Use sips to
+       scale to the standard macOS 1x and 2x iconset sizes. Center-crop to
+       1884px before scaling to 16px and 32px, then pack with iconutil -c icns. -->
+  <defs>
+    <path id="tile" d="M391 100 H633 C735 100 786 100 837 131 C860 145 879 164 893 187 C924 238 924 289 924 391
+      V633 C924 735 924 786 893 837 C879 860 860 879 837 893 C786 924 735 924 633 924
+      H391 C289 924 238 924 187 893 C164 879 145 860 131 837 C100 786 100 735 100 633
+      V391 C100 289 100 238 131 187 C145 164 164 145 187 131 C238 100 289 100 391 100 Z"/>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+  </defs>
+  <use xlink:href="#tile" y="14" opacity=".25" filter="url(#shadow)"/>
+  <use xlink:href="#tile" fill="#000"/>
+  <g transform="translate(747 841) rotate(-34)" fill="#fff">
+    <path d="M-194 -588 Q-194 -712 -70 -712 H70 Q194 -712 194 -588
+      V-246 Q194 -216 176 -194.4 L23 -13 Q0 14 -23 -13 L-176 -194.4 Q-194 -216 -194 -246Z"/>
+    <g fill="none" stroke="#000" stroke-width="41" stroke-linejoin="round">
+      <path d="M-212 -573 Q28 -550 212 -573"/>
+      <path d="M-203 -212 Q-97 -309 0 -222 Q97 -309 203 -212"/>
+      <path d="M-110 -73 Q0 -123 110 -73"/>
+    </g>
+    <g fill="#000" transform="translate(28 -404)">
+      <rect x="-113" y="-74.5" width="76" height="149" rx="38"/>
+      <rect x="37" y="-74.5" width="76" height="149" rx="38"/>
+    </g>
+  </g>
+</svg>

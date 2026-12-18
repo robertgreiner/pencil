@@ -17,11 +17,11 @@ func installMenus(_ app: NSApplication) {
         i.keyEquivalentModifierMask = flags
         return i
     }
-    let main = menu("Volta")
-    item(main, "About Volta", "orderFrontStandardAboutPanel:", "")
+    let main = menu("Pencil")
+    item(main, "About Pencil", "orderFrontStandardAboutPanel:", "")
     main.addItem(.separator())
-    item(main, "Hide Volta", "hide:", "h")
-    item(main, "Quit Volta", "terminate:", "q")
+    item(main, "Hide Pencil", "hide:", "h")
+    item(main, "Quit Pencil", "terminate:", "q")
     let file = menu("File")
     item(file, "New", "newDocument:", "n")
     item(file, "Open…", "openDocument:", "o")

@@ -1,6 +1,6 @@
 import AppKit
 
-@objc(VoltaDocument)
+@objc(PencilDocument)
 final class MarkdownDocument: NSDocument, NSTextViewDelegate {
     private var source = ""
     private var bom = false
