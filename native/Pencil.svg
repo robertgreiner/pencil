@@ -14,17 +14,17 @@
   </defs>
   <use xlink:href="#tile" y="14" opacity=".25" filter="url(#shadow)"/>
   <use xlink:href="#tile" fill="#000"/>
-  <g transform="translate(747 841) rotate(-34)" fill="#fff">
-    <path d="M-194 -588 Q-194 -712 -70 -712 H70 Q194 -712 194 -588
-      V-246 Q194 -216 176 -194.4 L23 -13 Q0 14 -23 -13 L-176 -194.4 Q-194 -216 -194 -246Z"/>
-    <g fill="none" stroke="#000" stroke-width="41" stroke-linejoin="round">
-      <path d="M-212 -573 Q28 -550 212 -573"/>
-      <path d="M-203 -212 Q-97 -309 0 -222 Q97 -309 203 -212"/>
-      <path d="M-110 -73 Q0 -123 110 -73"/>
+  <g transform="translate(750 755) rotate(-45)" fill="#fff">
+    <path d="M-120 -555 C-120 -610 -93 -633 -42 -633 H42 C93 -633 120 -610 120 -555 V-174
+      Q120 -153 109 -138 L15 -10 Q0 10 -15 -10 L-109 -138 Q-120 -153 -120 -174Z"/>
+    <g fill="none" stroke="#000" stroke-width="29" stroke-linejoin="round">
+      <path d="M-135 -518 H135"/>
+      <path d="M-132 -154 L-61 -199 L0 -161 L61 -199 L132 -154"/>
+      <path d="M-78 -58 Q0 -81 78 -58"/>
     </g>
-    <g fill="#000" transform="translate(28 -404)">
-      <rect x="-113" y="-74.5" width="76" height="149" rx="38"/>
-      <rect x="37" y="-74.5" width="76" height="149" rx="38"/>
+    <g fill="#000" transform="translate(12 -351)">
+      <rect x="-76" y="-51" width="50" height="102" rx="25"/>
+      <rect x="26" y="-51" width="50" height="102" rx="25"/>
     </g>
   </g>
 </svg>
