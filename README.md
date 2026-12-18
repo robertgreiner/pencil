@@ -4,6 +4,8 @@ A native Markdown editor for macOS. **Write in the file, not beside a preview.**
 
 Open a draft and start typing. Headings and emphasis take shape in place. On the line you’re editing, the Markdown marks stay easy to see; when you move on, they fade. The file on disk is still ordinary UTF-8 text.
 
+![The Stair open in Volta. Heading hashes and the asterisks around “volta” are lighter than the words.](docs/volta.png)
+
 ## Take it for a spin
 
 You’ll need a Mac, Apple’s Command Line Tools (or Xcode), and a current stable [Rust toolchain](https://rustup.rs/). Volta builds from source; there’s no notarized download yet.
