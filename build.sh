@@ -14,7 +14,8 @@ swiftc -O -module-name PencilEditor -import-objc-header native/Core.h native/*.s
 codesign --force --sign - "$app"
 if [[ "${1:-}" == "--test" ]]; then
   cargo test --locked
-  "$app/Contents/Helpers/pencil" --help | grep -q '^Usage: pencil '
+  usage=$("$app/Contents/Helpers/pencil" --help)
+  [[ "$usage" == "Usage: pencil "* ]]
   "$app/Contents/MacOS/Pencil" --smoke-test
 fi
 printf 'Built %s/%s\n' "$PWD" "$app"
