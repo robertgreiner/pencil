@@ -3,8 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 cargo build --release --locked
 app="build/Volta.app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp native/Info.plist "$app/Contents/"
+cp native/Volta.icns "$app/Contents/Resources/"
 cp target/release/pencil "$app/Contents/MacOS/pencil"
 codesign --force --sign - "$app/Contents/MacOS/pencil"
 swiftc -O -module-name VoltaEditor -import-objc-header native/Core.h native/*.swift \
